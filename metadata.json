@@ -1,0 +1,7 @@
+{
+  "name": "Spices & Snacks Business Manager",
+  "description": "A comprehensive business management tool for spice manufacturers and snacks producers to track inventory, sales, and expenses.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
