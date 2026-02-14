@@ -30,6 +30,40 @@ import Customers from './components/Customers';
 import Login from './components/Login';
 import * as DB from './services/dbService';
 
+// Updated Business Data: Cost Price is now lower than Retail (Selling) Price to reflect profit
+const initialProducts: Product[] = [
+  // স্টক চলতি পুঁজি (Running Capital) - Retail prices from image used as SellingPrice
+  { id: 'PRD-001', name: 'মরিচ (২) পুরাতন', category: 'মসলা', unit: 'কেজি', stock: 42.7, costPrice: 250, sellingPrice: 290, capitalType: 'Running' },
+  { id: 'PRD-002', name: 'মরিচ (১) পুরাতন', category: 'মসলা', unit: 'কেজি', stock: 7, costPrice: 250, sellingPrice: 290, capitalType: 'Running' },
+  { id: 'PRD-003', name: 'মরিচ নতুন', category: 'মসলা', unit: 'কেজি', stock: 149, costPrice: 245, sellingPrice: 285, capitalType: 'Running' },
+  { id: 'PRD-004', name: 'হলুদ', category: 'মসলা', unit: 'কেজি', stock: 128, costPrice: 200, sellingPrice: 236, capitalType: 'Running' },
+  { id: 'PRD-005', name: 'ধনিয়া', category: 'মসলা', unit: 'কেজি', stock: 1, costPrice: 170, sellingPrice: 200, capitalType: 'Running' },
+  { id: 'PRD-006', name: 'গরম মসলা', category: 'মসলা', unit: 'কেজি', stock: 4.7, costPrice: 650, sellingPrice: 800, capitalType: 'Running' },
+  { id: 'PRD-007', name: 'সোয়াব ছোট পলি', category: 'প্যাকেজিং', unit: 'কেজি', stock: 22.4, costPrice: 220, sellingPrice: 250, capitalType: 'Running' },
+  { id: 'PRD-008', name: 'সোয়াব বড় পলি', category: 'প্যাকেজিং', unit: 'কেজি', stock: 34.4, costPrice: 220, sellingPrice: 250, capitalType: 'Running' },
+  { id: 'PRD-009', name: 'তেল', category: 'কাঁচামাল', unit: 'কেজি', stock: 13.6, costPrice: 160, sellingPrice: 175, capitalType: 'Running' },
+  { id: 'PRD-010', name: 'সোয়াব চিপস', category: 'চিপস', unit: 'বস্তা', subUnit: 'প্যাকেট', conversionRate: 15, stock: 399, costPrice: 50, sellingPrice: 60, capitalType: 'Running' },
+  { id: 'PRD-011', name: 'চিপস', category: 'চিপস', unit: 'কেজি', stock: 65.5, costPrice: 55, sellingPrice: 65, capitalType: 'Running' },
+  { id: 'PRD-012', name: 'বড় পলি', category: 'প্যাকেজিং', unit: 'কেজি', stock: 2.8, costPrice: 260, sellingPrice: 300, capitalType: 'Running' },
+  { id: 'PRD-013', name: 'জার', category: 'প্যাকেজিং', unit: 'বস্তা', stock: 12, costPrice: 200, sellingPrice: 243, capitalType: 'Running' },
+  { id: 'PRD-014', name: 'মেমো', category: 'প্যাকেজিং', unit: 'পিছ', stock: 31, costPrice: 70, sellingPrice: 90, capitalType: 'Running' },
+  { id: 'PRD-015', name: 'ফয়েল', category: 'প্যাকেজিং', unit: 'কেজি', stock: 0.5, costPrice: 3800, sellingPrice: 4200, capitalType: 'Running' },
+  { id: 'PRD-016', name: 'পলি', category: 'প্যাকেজিং', unit: 'কেজি', stock: 2, costPrice: 300, sellingPrice: 360, capitalType: 'Running' },
+  
+  // স্টক এর পুঁজি (Fixed Assets) - Cost and Selling are same for fixed assets as they aren't for sale
+  { id: 'FIX-001', name: 'কড়াই', category: 'যন্ত্রপাতি', unit: 'টি', stock: 1, costPrice: 3940, sellingPrice: 3940, capitalType: 'Fixed' },
+  { id: 'FIX-002', name: 'সিলিন্ডার ২ সেট', category: 'যন্ত্রপাতি', unit: 'সেট', stock: 1, costPrice: 10000, sellingPrice: 10000, capitalType: 'Fixed' },
+  { id: 'FIX-003', name: 'জালি', category: 'যন্ত্রপাতি', unit: 'টি', stock: 1, costPrice: 400, sellingPrice: 400, capitalType: 'Fixed' },
+  { id: 'FIX-004', name: 'বড় চামচ (হাতা)', category: 'যন্ত্রপাতি', unit: 'টি', stock: 1, costPrice: 350, sellingPrice: 350, capitalType: 'Fixed' },
+  { id: 'FIX-005', name: 'সেলাই মেশিন', category: 'যন্ত্রপাতি', unit: 'টি', stock: 1, costPrice: 3500, sellingPrice: 3500, capitalType: 'Fixed' },
+  { id: 'FIX-006', name: 'ডিজাইন', category: 'যন্ত্রপাতি', unit: 'টি', stock: 1, costPrice: 4500, sellingPrice: 4500, capitalType: 'Fixed' }
+];
+
+const initialCustomers: Customer[] = [
+  { id: 'CUST-001', shopName: 'বিসমিল্লাহ ট্রেডার্স', ownerName: 'হাজী মোশাররফ', phone: '01712345678', address: 'কুলাউড়া মেইন রোড, মৌলভীবাজার', totalPurchase: 0, totalDue: 0 },
+  { id: 'CUST-002', shopName: 'শাপলা জেনারেল স্টোর', ownerName: 'মোঃ ফারুক মিয়া', phone: '01822334455', address: 'ব্রাহ্মণবাজার, কুলাউড়া', totalPurchase: 0, totalDue: 0 }
+];
+
 const App: React.FC = () => {
   const [currentUser, setCurrentUser] = useState<User | null>(() => {
     const savedUser = localStorage.getItem('baharat_active_user');
@@ -46,19 +80,30 @@ const App: React.FC = () => {
   const [sales, setSales] = useState<Sale[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
 
-  // Initial Data Load from IndexedDB
   useEffect(() => {
     const loadInitialData = async () => {
       try {
-        const p = await DB.loadData<Product[]>('products');
-        const c = await DB.loadData<Customer[]>('customers');
-        const s = await DB.loadData<Sale[]>('sales');
-        const t = await DB.loadData<Transaction[]>('transactions');
+        let p = await DB.loadData<Product[]>('products');
+        let c = await DB.loadData<Customer[]>('customers');
+        let s = await DB.loadData<Sale[]>('sales');
+        let t = await DB.loadData<Transaction[]>('transactions');
         
-        if (p) setProducts(p);
-        if (c) setCustomers(c);
-        if (s) setSales(s);
-        if (t) setTransactions(t);
+        // Force reset products once to apply the new cost/sell price logic if they were identical
+        const needsCorrection = p && p.length > 0 && p[0].costPrice === p[0].sellingPrice && p[0].capitalType === 'Running';
+
+        if (!p || p.length === 0 || needsCorrection) {
+          p = initialProducts;
+          await DB.saveData('products', initialProducts);
+        }
+        if (!c || c.length === 0) {
+          c = initialCustomers;
+          await DB.saveData('customers', initialCustomers);
+        }
+        
+        setProducts(p || []);
+        setCustomers(c || []);
+        setSales(s || []);
+        setTransactions(t || []);
         
         setIsDBLoaded(true);
       } catch (err) {
@@ -68,7 +113,6 @@ const App: React.FC = () => {
     loadInitialData();
   }, []);
 
-  // Save to IndexedDB whenever data changes
   useEffect(() => {
     if (isDBLoaded) {
       DB.saveData('products', products);
@@ -121,15 +165,11 @@ const App: React.FC = () => {
   const addSale = (s: Sale) => {
     const saleWithUser = { ...s, createdBy: currentUser.name };
     setSales([saleWithUser, ...sales]);
-    
-    // Auto-update Inventory
     setProducts(prev => prev.map(prod => {
       const soldItem = s.items.find(item => item.productId === prod.id);
       if (soldItem && prod.capitalType === 'Running') return { ...prod, stock: Math.max(0, prod.stock - soldItem.quantity) };
       return prod;
     }));
-
-    // Auto-log Transaction
     if (s.paidAmount > 0) {
       const newTrans: Transaction = {
         id: `T-S-${Date.now()}`,
@@ -256,7 +296,7 @@ const App: React.FC = () => {
         </main>
         
         <footer className="p-8 text-center border-t border-slate-100">
-           <p className="text-[10px] font-black text-slate-300 uppercase tracking-[0.4em]">Baharat Management Engine • v2.1.0 (Deep Storage) • 2024</p>
+           <p className="text-[10px] font-black text-slate-300 uppercase tracking-[0.4em]">Baharat Management Engine • v2.3.0 (Profit Fixed) • 2024</p>
         </footer>
       </div>
     </div>

@@ -1,6 +1,6 @@
 
 import React, { useState, useMemo } from 'react';
-import { Sale, Product, Customer, SaleItem } from '../types';
+import { Sale, Product, Customer, SaleItem, Category } from '../types';
 import { 
   Plus, 
   ShoppingBag, 
@@ -21,7 +21,8 @@ import {
   Edit2,
   UserPlus,
   Layers,
-  Scale
+  Scale,
+  Filter
 } from 'lucide-react';
 
 interface Props {
@@ -37,6 +38,7 @@ const Sales: React.FC<Props> = ({ sales, products, customers, onAddSale, onAddCu
   const [selectedCustomerId, setSelectedCustomerId] = useState('');
   const [cart, setCart] = useState<SaleItem[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<Category | 'সব'>('সব');
   
   const [pendingOrders, setPendingOrders] = useState<Sale[]>([]);
   const [confirmingOrder, setConfirmingOrder] = useState<Sale | null>(null);
@@ -46,7 +48,6 @@ const Sales: React.FC<Props> = ({ sales, products, customers, onAddSale, onAddCu
   const [showQuickCustomer, setShowQuickCustomer] = useState(false);
   const [quickCustData, setQuickCustData] = useState({ shopName: '', ownerName: '', phone: '', address: '' });
 
-  // Added handleQuickCustomerSubmit function to fix the "Cannot find name" error in file components/Sales.tsx on line 312
   const handleQuickCustomerSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const newCustomer: Customer = {
@@ -64,9 +65,15 @@ const Sales: React.FC<Props> = ({ sales, products, customers, onAddSale, onAddCu
     setQuickCustData({ shopName: '', ownerName: '', phone: '', address: '' });
   };
 
-  const filteredProducts = products.filter(p => 
-    p.capitalType === 'Running' && p.name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Logic: Only show 'Running' assets and exclude internal categories like 'যন্ত্রপাতি', 'প্যাকেজিং', 'কাঁচামাল' by default
+  const filteredProducts = useMemo(() => {
+    return products.filter(p => {
+      const isSellable = p.capitalType === 'Running' && (p.category === 'মসলা' || p.category === 'চিপস');
+      const matchesSearch = p.name.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesCategory = selectedCategory === 'সব' || p.category === selectedCategory;
+      return isSellable && matchesSearch && matchesCategory;
+    });
+  }, [products, searchTerm, selectedCategory]);
 
   const selectedCustomer = customers.find(c => c.id === selectedCustomerId);
 
@@ -206,34 +213,53 @@ const Sales: React.FC<Props> = ({ sales, products, customers, onAddSale, onAddCu
                 <h3 className="text-xl font-black text-slate-800 flex items-center gap-3">
                    <Layers className="w-6 h-6 text-amber-700" /> আইটেম নির্বাচন
                 </h3>
-                <div className="relative flex-1 max-w-md">
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
-                  <input type="text" placeholder="পণ্যের নাম লিখে খুঁজুন..." className="w-full pl-12 pr-6 py-4 rounded-2xl bg-slate-50 outline-none font-black text-slate-700 border-2 border-transparent focus:border-amber-700 transition-all"
-                    value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+                <div className="flex flex-wrap gap-2">
+                  {['সব', 'মসলা', 'চিপস'].map(cat => (
+                    <button 
+                      key={cat}
+                      onClick={() => setSelectedCategory(cat as any)}
+                      className={`px-4 py-2 rounded-xl text-xs font-black transition-all border ${selectedCategory === cat ? 'bg-amber-700 text-white border-amber-700 shadow-lg' : 'bg-slate-50 text-slate-400 border-slate-100 hover:bg-slate-100'}`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
                 </div>
               </div>
+
+              <div className="mb-6 relative">
+                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
+                  <input type="text" placeholder="পণ্যের নাম লিখে খুঁজুন..." className="w-full pl-12 pr-6 py-4 rounded-2xl bg-slate-50 outline-none font-black text-slate-700 border-2 border-transparent focus:border-amber-700 transition-all shadow-inner"
+                    value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[480px] overflow-y-auto pr-2 custom-scrollbar">
-                {filteredProducts.map(p => (
-                  <div key={p.id} className="p-6 bg-slate-50 rounded-[24px] border border-slate-100 hover:border-amber-300 hover:bg-white hover:shadow-xl hover:shadow-amber-900/5 transition-all group cursor-pointer" onClick={() => addToCart(p)}>
-                    <div className="flex justify-between items-start">
-                      <div className="flex-1">
-                        <p className="font-black text-slate-900 text-lg mb-1 leading-tight">{p.name}</p>
-                        <div className="flex items-center gap-2 mb-2">
-                           <span className="text-[10px] font-black uppercase text-amber-700 bg-amber-50 px-2 py-0.5 rounded">খুচরা ও পাইকারি</span>
+                {filteredProducts.length === 0 ? (
+                  <div className="col-span-full py-20 text-center bg-slate-50 rounded-3xl border-2 border-dashed border-slate-100">
+                    <p className="text-slate-400 font-bold">এই ক্যাটাগরিতে কোনো বিক্রয়যোগ্য পণ্য নেই</p>
+                  </div>
+                ) : (
+                  filteredProducts.map(p => (
+                    <div key={p.id} className="p-6 bg-slate-50 rounded-[24px] border border-slate-100 hover:border-amber-300 hover:bg-white hover:shadow-xl hover:shadow-amber-900/5 transition-all group cursor-pointer" onClick={() => addToCart(p)}>
+                      <div className="flex justify-between items-start">
+                        <div className="flex-1">
+                          <p className="font-black text-slate-900 text-lg mb-1 leading-tight">{p.name}</p>
+                          <div className="flex items-center gap-2 mb-2">
+                             <span className="text-[10px] font-black uppercase text-amber-700 bg-amber-50 px-2 py-0.5 rounded">{p.category}</span>
+                          </div>
+                          <p className="text-xs text-green-700 font-black">দর: ৳{p.sellingPrice}/{p.subUnit || p.unit}</p>
+                          <p className="text-[10px] text-slate-400 font-bold mt-1">
+                            স্টক: {p.conversionRate && p.conversionRate > 1 
+                              ? `${Math.floor(p.stock/p.conversionRate)} ${p.unit} ${Math.round(p.stock%p.conversionRate)} ${p.subUnit}`
+                              : `${p.stock} ${p.unit}`}
+                          </p>
                         </div>
-                        <p className="text-xs text-green-700 font-black">দর: ৳{p.sellingPrice}/{p.subUnit || p.unit}</p>
-                        <p className="text-[10px] text-slate-400 font-bold mt-1">
-                          স্টক: {p.conversionRate && p.conversionRate > 1 
-                            ? `${Math.floor(p.stock/p.conversionRate)} ${p.unit} ${Math.round(p.stock%p.conversionRate)} ${p.subUnit}`
-                            : `${p.stock} ${p.unit}`}
-                        </p>
-                      </div>
-                      <div className="p-3 bg-white rounded-xl shadow-sm text-amber-700 group-hover:bg-[#2d1a11] group-hover:text-white transition-all">
-                        <Plus className="w-5 h-5" />
+                        <div className="p-3 bg-white rounded-xl shadow-sm text-amber-700 group-hover:bg-[#2d1a11] group-hover:text-white transition-all">
+                          <Plus className="w-5 h-5" />
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </div>
           </div>
@@ -268,12 +294,11 @@ const Sales: React.FC<Props> = ({ sales, products, customers, onAddSale, onAddCu
 
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1">
-                          <label className="text-[9px] text-slate-400 font-black uppercase tracking-widest block ml-2">পরিমাণ (খুচরা)</label>
+                          <label className="text-[9px] text-slate-400 font-black uppercase tracking-widest block ml-2">পরিমাণ</label>
                           <div className="relative">
                             <input type="number" step="any" className="w-full p-4 bg-white rounded-2xl font-black text-slate-800 border-2 border-transparent focus:border-amber-700 outline-none shadow-sm" 
                               value={item.displayQuantity} 
                               onChange={(e) => updateCartItemQuantity(item.productId, Number(e.target.value))} />
-                            <div className="absolute right-4 top-1/2 -translate-y-1/2 opacity-20"><Scale className="w-4 h-4" /></div>
                           </div>
                         </div>
                         <div className="space-y-1">

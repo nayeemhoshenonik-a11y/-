@@ -1,7 +1,7 @@
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Product, Category, CapitalType } from '../types';
-import { Plus, Search, Edit3, X, Archive, Layers, Landmark, MoreVertical, Trash2, Scale } from 'lucide-react';
+import { Plus, Search, Edit3, X, Archive, Layers, Landmark, MoreVertical, Trash2, Scale, TrendingUp } from 'lucide-react';
 
 interface Props {
   products: Product[];
@@ -30,6 +30,13 @@ const Inventory: React.FC<Props> = ({ products, onAddProduct, onUpdateProduct, o
   });
 
   const [mixedStock, setMixedStock] = useState({ main: 0, sub: 0 });
+
+  // Calculation for profit margin percentage
+  const profitMargin = useMemo(() => {
+    if (!formData.costPrice || !formData.sellingPrice || formData.costPrice <= 0) return 0;
+    const profit = formData.sellingPrice - formData.costPrice;
+    return (profit / formData.costPrice) * 100;
+  }, [formData.costPrice, formData.sellingPrice]);
 
   const formatStock = (product: Product) => {
     if (product.subUnit && product.conversionRate && product.conversionRate > 1) {
@@ -252,6 +259,18 @@ const Inventory: React.FC<Props> = ({ products, onAddProduct, onUpdateProduct, o
                   <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2 block text-green-700">বিক্রয় দর (প্রতি {formData.subUnit || formData.unit})</label>
                   <input required type="number" step="any" className="w-full p-6 rounded-3xl bg-slate-50 border-4 border-transparent focus:border-green-600 outline-none font-black text-2xl text-green-700 transition-all"
                     value={formData.sellingPrice} onChange={e => setFormData({...formData, sellingPrice: Number(e.target.value)})} />
+                </div>
+              </div>
+
+              {/* Profit Indicator */}
+              <div className="bg-green-50 p-6 rounded-3xl border border-green-200 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="bg-green-600 text-white p-2 rounded-xl"><TrendingUp className="w-5 h-5" /></div>
+                  <span className="text-sm font-black text-green-900">Profit Projection</span>
+                </div>
+                <div className="text-right">
+                  <p className="text-xs font-black text-green-700 uppercase tracking-widest">নিট লাভ মার্জিন</p>
+                  <p className="text-2xl font-black text-green-900">{profitMargin > 0 ? `${profitMargin.toFixed(1)}%` : '0%'}</p>
                 </div>
               </div>
 
