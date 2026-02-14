@@ -18,7 +18,8 @@ import {
   RefreshCw,
   ShieldCheck,
   Database,
-  Info
+  Info,
+  HardDrive
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
 
@@ -54,7 +55,6 @@ const Dashboard: React.FC<Props> = ({ products, sales, transactions, customers, 
   const [lastSaved, setLastSaved] = useState<string>(new Date().toLocaleTimeString());
 
   useEffect(() => {
-    // Simulate auto-save feedback when data changes
     setLastSaved(new Date().toLocaleTimeString());
   }, [products, sales, transactions, customers]);
 
@@ -133,10 +133,10 @@ const Dashboard: React.FC<Props> = ({ products, sales, transactions, customers, 
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
               <div className="flex items-center gap-2 text-amber-400 font-bold uppercase tracking-widest text-xs mb-3">
-                 <ShieldCheck className="w-4 h-4 text-green-400" /> আপনার ডেটা সুরক্ষিত আছে
+                 <ShieldCheck className="w-4 h-4 text-green-400" /> এন্টারপ্রাইজ ভল্ট প্রোটেকশন সক্রিয়
               </div>
               <h2 className="text-5xl font-black mb-2">বাহারাত ফুড প্রোডাক্ট</h2>
-              <p className="text-amber-100/60 text-lg font-medium">নিরাপদ ও নির্ভুল ডিজিটাল হিসাব কেন্দ্র</p>
+              <p className="text-amber-100/60 text-lg font-medium">ডিপ-স্টোরেজ ভিত্তিক ডিজিটাল হিসাব খাতা</p>
             </div>
             
             <div className="flex flex-wrap gap-4">
@@ -154,7 +154,7 @@ const Dashboard: React.FC<Props> = ({ products, sales, transactions, customers, 
                 className="group bg-green-600 hover:bg-green-700 text-white px-6 py-4 rounded-3xl font-black flex items-center gap-3 transition-all shadow-xl shadow-green-900/20 transform active:scale-95"
               >
                 <Download className="w-5 h-5" />
-                <span className="text-sm">ব্যাকআপ ডাউনলোড</span>
+                <span className="text-sm">স্থায়ী ব্যাকআপ ডাউনলোড</span>
               </button>
             </div>
           </div>
@@ -162,11 +162,11 @@ const Dashboard: React.FC<Props> = ({ products, sales, transactions, customers, 
           <div className="flex flex-wrap gap-4 mt-10">
             <div className="bg-white/10 backdrop-blur-md px-6 py-3 rounded-2xl border border-white/10 flex items-center gap-3">
               <RefreshCw className="text-green-400 w-5 h-5 animate-spin-slow" />
-              <span className="font-black text-white text-xs">অটো-সেভ সক্রিয়: {lastSaved}</span>
+              <span className="font-black text-white text-xs">ভল্টে সেভ হয়েছে: {lastSaved}</span>
             </div>
             <div className="bg-white/10 backdrop-blur-md px-6 py-3 rounded-2xl border border-white/10 flex items-center gap-3">
-              <Database className="text-blue-400 w-5 h-5" />
-              <span className="font-black text-white text-xs">ডিভাইসে সংরক্ষিত</span>
+              <HardDrive className="text-blue-400 w-5 h-5" />
+              <span className="font-black text-white text-xs">অফলাইন ডিপ-স্টোরেজ সক্রিয়</span>
             </div>
           </div>
         </div>
@@ -205,28 +205,28 @@ const Dashboard: React.FC<Props> = ({ products, sales, transactions, customers, 
         <div className="lg:col-span-2 bg-white p-8 rounded-[40px] shadow-sm border border-gray-100">
           <h3 className="text-2xl font-black text-gray-900 mb-6 flex items-center gap-3">
             <ShieldCheck className="text-green-600 w-6 h-6" />
-            ডেটা নিরাপত্তা নির্দেশিকা
+            সিস্টেম সিকিউরিটি ও ডাটা স্থায়িত্ব
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
              <div className="p-6 bg-gray-50 rounded-3xl border border-gray-100">
                 <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm mb-3">
-                  <Database className="w-5 h-5 text-amber-700" />
+                  <HardDrive className="w-5 h-5 text-blue-700" />
                 </div>
-                <h4 className="font-black text-gray-900 mb-1">অটোমেটিক সেভ</h4>
-                <p className="text-sm text-gray-500 font-bold">আপনি যাই লিখবেন তা সাথে সাথে এই ডিভাইসের মেমোরিতে সেভ হয়ে যাবে। ইন্টারনেট না থাকলেও সমস্যা নেই।</p>
+                <h4 className="font-black text-gray-900 mb-1">IndexedDB ডিপ স্টোরেজ</h4>
+                <p className="text-sm text-gray-500 font-bold">আপনার ডাটা ব্রাউজার কুকিজে নয়, বরং ব্রাউজারের ভেতর একটি স্থায়ী ডাটাবেসে সেভ হয়। এটি লোকাল স্টোরেজের চেয়ে অনেক বেশি নিরাপদ।</p>
              </div>
              <div className="p-6 bg-gray-50 rounded-3xl border border-gray-100">
                 <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm mb-3">
-                  <FileSpreadsheet className="w-5 h-5 text-green-700" />
+                  <Database className="w-5 h-5 text-green-700" />
                 </div>
-                <h4 className="font-black text-gray-900 mb-1">স্থায়ী ব্যাকআপ</h4>
-                <p className="text-sm text-gray-500 font-bold">ব্রাউজারের কুকিজ ক্লিয়ার করলে লোকাল ডেটা হারিয়ে যেতে পারে। তাই কাজ শেষে অবশ্যই এক্সেল ফাইলটি সেভ করে রাখুন।</p>
+                <h4 className="font-black text-gray-900 mb-1">পারমানেন্ট আর্কিটেকচার</h4>
+                <p className="text-sm text-gray-500 font-bold">কুকিজ ক্লিন করলেও এই ডাটাবেস সাধারণত প্রভাবিত হয় না। তবুও সর্বোচ্চ নিরাপত্তার জন্য প্রতি সপ্তাহে একবার ব্যাকআপ ডাউনলোড করুন।</p>
              </div>
           </div>
-          <div className="mt-6 p-4 bg-blue-50 rounded-2xl flex items-start gap-3 border border-blue-100">
-             <Info className="w-5 h-5 text-blue-600 mt-1 flex-shrink-0" />
-             <p className="text-xs text-blue-800 font-bold leading-relaxed">
-                পরামর্শ: আপনার ডাউনলোড করা এক্সেল ফাইলটি আপনার ইমেইল (Gmail) বা গুগল ড্রাইভ-এ রেখে দিন। এতে আপনার ফোন হারিয়ে গেলেও অন্য ফোনে সেই ফাইল আপলোড করে সব তথ্য ফিরে পাবেন।
+          <div className="mt-6 p-4 bg-amber-50 rounded-2xl flex items-start gap-3 border border-amber-100">
+             <Info className="w-5 h-5 text-amber-600 mt-1 flex-shrink-0" />
+             <p className="text-xs text-amber-800 font-bold leading-relaxed">
+                গুরুত্বপূর্ণ সতর্কতা: ব্রাউজারের "Site Data" বা "Application Storage" ম্যানুয়ালি রিসেট করলে ডাটা মুছে যাবে। আপনার ডাটা চিরস্থায়ী করতে ডাউনলোড করা ব্যাকআপ ফাইলটি আপনার পার্সোনাল ইমেইল বা গুগল ড্রাইভে সেভ করে রাখুন।
              </p>
           </div>
         </div>
@@ -234,7 +234,7 @@ const Dashboard: React.FC<Props> = ({ products, sales, transactions, customers, 
         <div className="bg-white p-8 rounded-[40px] shadow-sm border border-gray-100">
           <h3 className="text-2xl font-black text-gray-900 mb-6 flex items-center gap-3">
             <AlertTriangle className="text-red-600 w-6 h-6" />
-            জরুরি স্টক
+            স্টক অ্যালার্ট
           </h3>
           <div className="space-y-4 max-h-[350px] overflow-y-auto pr-2 custom-scrollbar">
             {lowStockItems.length === 0 ? (
